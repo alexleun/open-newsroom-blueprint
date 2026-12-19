@@ -1,0 +1,33 @@
+{
+  "categories": {
+    "international": "International",
+    "science": "Science",
+    "culture": "Culture"
+  },
+  "sources": [
+    {
+      "slug": "bbc-world",
+      "name": "BBC World",
+      "short_name": "BBC",
+      "rss_url": "https://feeds.bbci.co.uk/news/world/rss.xml",
+      "language": "en",
+      "default_category": "international"
+    },
+    {
+      "slug": "nasa",
+      "name": "NASA",
+      "short_name": "NASA",
+      "rss_url": "https://www.nasa.gov/feed/",
+      "language": "en",
+      "default_category": "science"
+    },
+    {
+      "slug": "guardian-culture",
+      "name": "The Guardian Culture",
+      "short_name": "The Guardian",
+      "rss_url": "https://www.theguardian.com/uk/culture/rss",
+      "language": "en",
+      "default_category": "culture"
+    }
+  ]
+}

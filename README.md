@@ -8,6 +8,20 @@ The reference edition was a Traditional Chinese daily published from Hong Kong. 
 
 ---
 
+## See it in action
+
+![Starter kit preview: broadsheet newspaper layout rendered from a synthetic demo edition](assets/screenshots/starter-preview.png)
+
+*Synthetic demo edition rendered by the stdlib-only starter kit in [`examples/minimal-python/`](examples/minimal-python/). No real news, publisher content, or credentials are included. Run it in under five minutes (Python 3 standard library only):*
+
+```bash
+cd examples/minimal-python
+python3 digest.py --date=2026-12-19 --limit=3 --pretty > /tmp/digest.json   # 3 feeds → digest-contract JSON
+python3 save.py --file=samples/2026-12-19.md                                # validate → safe HTML → upsert → preview
+```
+
+---
+
 ## The thesis
 
 1. **Judgment beats coverage.** A newspaper is not a feed with headings. Its job is to decide what deserves the reader's time, why, and what it means.
@@ -45,6 +59,9 @@ The reference edition was a Traditional Chinese daily published from Hong Kong. 
 | [`specs/`](specs/) | Distilled capability specifications written as requirements and scenarios. |
 | [`templates/`](templates/) | Onboarding questionnaire, edition config, classification/topic/photo criteria, source registry, locale packs, and Markdown skeletons. |
 | [`reference-case-study/`](reference-case-study/) | What the original implementation chose, its measured results, limitations, and lessons learned. |
+| [`examples/minimal-python/`](examples/minimal-python/) | **5-minute runnable starter:** stdlib-only Python script fetching 3 RSS feeds into digest-contract JSON, plus a mock save script with validation, safe HTML rendering, upsert, and preview page. |
+| [`examples/evaluation/`](examples/evaluation/) | **20-row synthetic classification boundary dataset** (`labels.sample.csv`) and a stdlib scorer showing agreement, per-class recall, and confusions — a copyable template for the real evaluation gate. |
+| [`assets/screenshots/`](assets/screenshots/) | Screenshot of the synthetic starter-kit output used in this README. |
 
 ---
 
@@ -77,37 +94,32 @@ The reference edition was a Traditional Chinese daily published from Hong Kong. 
 
 ## How the pieces fit together
 
-```text
-              ┌──────────────────────────────────────────────────────────┐
-              │                      LOCALE PACK                         │
-              │ language · locale · labels · budgets · banned phrases   │
-              │ date/number format · translation notices · glossary     │
-              └────────────────────────────┬─────────────────────────────┘
-                                           │ configures
- sources.yaml ──► Ingestor ──► Store ──► Classifier ──► Topic tagger ──► Digest CLIs ──► Editorial skills
- (publishers,     (parallel,   (UTC,    (model →        (multilingual    (candidate       (daily, science weekly,
-  languages,       dedupe,      originals, keyword →       keyword          JSON, once)      culture monthly,
-  defaults)        health)      hashes)   source)          rules)                            photo desk)
-                                           │                                                     │
-                                           ▼                                                     ▼
-                                   Translation layer                                  Markdown / JSON source
-                                   (convert, translate,                              (portable, versionable)
-                                    cache, disclose)                                          │
-                                           │                                     Save CLI (validate, safe-render,
-                                           └──────────────► Reader website ◄──── upsert, report URL)
-                                                              (fast + slow layers)
-                                                                     │
-                                                                     ▼
-                                                              Delivery / push
-                                                       (full text, dedupe, dry-run)
+```mermaid
+flowchart TD
+    LP["Locale pack<br/>language · labels · budgets · notices"]
+    SR["Source registry"] --> ING["Ingestor<br/>parallel fetch · dedupe · health"]
+    ING --> STORE["Content store<br/>originals · UTC · hashes"]
+    STORE --> CLS["Classifier<br/>model → keyword rules → source default"]
+    CLS --> TAG["Topic tagger<br/>multilingual keywords"]
+    STORE --> TR["Language pipeline<br/>convert · translate · cache · disclose"]
+    TAG --> DIG["Digest CLIs<br/>read-only candidate JSON"]
+    DIG --> ED["Editorial skills<br/>daily · science weekly · culture monthly · photo desk"]
+    ED --> SRC["Markdown / JSON source<br/>portable · versionable"]
+    SRC --> SAVE["Save CLI<br/>validate · safe HTML · upsert"]
+    SAVE --> WEB["Reader website<br/>fast + slow layers"]
+    WEB --> PUSH["Delivery / push<br/>full text · dedupe · dry-run"]
+    TR --> WEB
+    LP -.->|configures| ED
+    LP -.->|labels and notices| WEB
 ```
 
-The editorial skills in this repository call **two contracts**: a read-only **digest command** that returns today's candidate pool as JSON, and a **save command** that validates, renders, and upserts the editor's Markdown. Implementations may use any stack. The contracts are described in [`docs/02-system-architecture.md`](docs/02-system-architecture.md) and [`docs/12-data-model-and-specs.md`](docs/12-data-model-and-specs.md).
+The editorial skills in this repository call **two contracts**: a read-only **digest command** that returns today's candidate pool as JSON, and a **save command** that validates, renders, and upserts the editor's Markdown. Implementations may use any stack; [`examples/minimal-python/`](examples/minimal-python/) is a working stdlib-only demo of both contracts. The full contracts are described in [`docs/02-system-architecture.md`](docs/02-system-architecture.md) and [`docs/12-data-model-and-specs.md`](docs/12-data-model-and-specs.md).
 
 ---
 
 ## Quick start
 
+0. **Run the 5-minute starter kit (optional but recommended):** follow [`examples/minimal-python/README.md`](examples/minimal-python/README.md). It fetches three public feeds into a digest-contract JSON, validates and saves a synthetic edition with safe HTML rendering, and writes a preview page — Python 3 stdlib only, no keys. Inspect the sample evaluation dataset and scorer in [`examples/evaluation/`](examples/evaluation/) next.
 1. **Fill the onboarding questionnaire** in [`templates/onboarding-questionnaire.md`](templates/onboarding-questionnaire.md). Decide the edition name, primary language/locale, home dateline, timezone, products, desks, opt-outs, tone, privacy model, and AI policy.
 2. **Create a locale pack** from [`templates/locale-packs/`](templates/locale-packs/). Start from the English or Traditional Chinese/Hong Kong example only as a structural model; write your own labels, budgets, banned phrases, terminology, and notices.
 3. **Copy and edit the edition config** [`templates/edition.config.example.yaml`](templates/edition.config.example.yaml). Replace every `{{PLACEHOLDER}}`.
@@ -117,7 +129,9 @@ The editorial skills in this repository call **two contracts**: a read-only **di
 7. **Add the slow layer** (topics, science weekly, culture monthly, photo albums), then **evaluation gates** for classification/photo AI, then **timers and delivery**.
 8. **Before enabling any AI feature**, run its evaluation gate and record the result. Keep the feature off until it passes.
 
-> The skills are deliberately written in English so they are easy to review on GitHub. They contain an explicit rule that **published output must be written in the configured edition language/locale**, not in the language of the instructions.
+> **Agent compatibility:** the [`skills/`](skills/) folders use the common `SKILL.md` + `references/` layout and are designed to be loaded by OpenCode, Claude Code, and other agent runtimes that support local skill folders. Every skill is a template with `{{PLACEHOLDER}}` bindings — resolve them to your commands, paths, and locale pack before use.
+>
+> **Language note:** the skills are deliberately written in English so they are easy to review on GitHub. They contain an explicit rule that **published output must be written in the configured edition language/locale**, not in the language of the instructions.
 
 ---
 

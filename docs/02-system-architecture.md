@@ -4,35 +4,24 @@ The blueprint is stack-agnostic. The reference implementation used PHP 8.4 + Mar
 
 ## 1. End-to-end flow
 
-```text
-                         ┌─────────────────────────────┐
-                         │        LOCALE PACK          │
-                         │ language · labels · budgets │
-                         │ dates · notices · glossary  │
-                         └──────────────┬──────────────┘
-                                        │ configures presentation & editorial output
-                                        ▼
- Publisher feeds ──► Ingestor ──► Content store ──► Classifier ──► Topic tagger ──► Digest CLI(s)
- (source registry)   parallel      (original +      (model →        (keyword         (read-only JSON
-                     fetch,        display,         keyword →        rules, multi-      candidate pool)
-                     dedupe,       hashes,          source)          label)                │
-                     health)       UTC)                                                      ▼
-                         │              │                                           Editorial skill
-                         │              ├──► Translation worker ◄── originals      (daily / science /
-                         │              │     (convert / translate / cache /           culture / photo)
-                         │              │      disclose; bounded batches)                    │
-                         │              │                                                      ▼
-                         │              └──► Reader website ◄──────────────────── Markdown / JSON source
-                         │                    (fast + slow layers, safe HTML)         (portable, versionable)
-                         │                                                                    │
-                         └──► Fetch logs / source health / budgets                     Save CLI
-                                                                                       (validate, safe-render,
-                                                                                        upsert, report URL)
-                                                                                              │
-                                                                                              ▼
-                                                                                     Delivery / push
-                                                                                     (full text, dedupe,
-                                                                                      test, dry-run)
+```mermaid
+flowchart TD
+    LP["Locale pack<br/>language · labels · budgets · dates · notices · glossary"]
+    SR["Publisher feeds / source registry"] --> ING["Ingestor<br/>parallel fetch · dedupe · health"]
+    ING --> STORE["Content store<br/>original + display · UTC · hashes"]
+    STORE --> CLS["Classifier<br/>model → keyword rules → source default"]
+    CLS --> TAG["Topic tagger<br/>multilingual keyword rules"]
+    STORE --> TR["Language pipeline<br/>convert / translate / cache / disclose"]
+    TAG --> DIG["Digest CLIs<br/>read-only candidate JSON"]
+    DIG --> ED["Editorial skills<br/>daily · science weekly · culture monthly · photo desk"]
+    ED --> SRC["Markdown / JSON source<br/>portable · versionable"]
+    SRC --> SAVE["Save CLI<br/>validate · safe-render · upsert · report URL"]
+    SAVE --> WEB["Reader website<br/>fast + slow layers · safe HTML"]
+    TR --> WEB
+    WEB --> PUSH["Delivery / push<br/>full text · dedupe · test · dry-run"]
+    ING -.-> LOGS["Fetch logs / source health / budgets"]
+    LP -.->|configures| ED
+    LP -.->|labels and notices| WEB
 ```
 
 ## 2. Components and responsibilities

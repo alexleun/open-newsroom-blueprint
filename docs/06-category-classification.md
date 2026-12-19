@@ -80,6 +80,8 @@ Do not enable AI classification merely because a small pilot looked good. Run a 
 7. **Record limitations** — note when labels are model-proposed with editor review (not fully independent human labelling), small class sizes, ambiguous boundary cases, and model variance. Results live under an evaluation folder beside the change/spec, not in the production database.
 
 > **Reference results:** on 160 articles, rules agreed 61.25% and the first model run 90.00%; after clarifying that a politician/public figure appearing on a variety show belongs to entertainment (not cross-border), run 2 fell slightly to 88.75% while fixing the boundary case; still above the 85% gate. The free model may be withdrawn; the rule fallback keeps ingestion alive and a replacement must pass the gate before enabling. Details in [`reference-case-study/classification-evaluation.md`](../reference-case-study/classification-evaluation.md).
+>
+> **Try the format:** [`examples/evaluation/`](../examples/evaluation/) contains a 20-row **synthetic** boundary-case CSV using the same columns and a stdlib-only scorer (`evaluate.py`) reporting agreement, per-class recall, and confusion pairs. It is an orientation template, not gate evidence — replace it with real labelled samples from your own feeds before enabling a model.
 
 ## 6. Budget, reliability, and credentials
 

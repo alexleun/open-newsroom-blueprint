@@ -11,6 +11,7 @@ secrets/
 # Local runtime state
 var/
 storage/
+examples/minimal-python/data/
 *.log
 *.lock
 *.sqlite

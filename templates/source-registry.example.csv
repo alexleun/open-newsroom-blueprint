@@ -1,0 +1,11 @@
+slug,name,short_name,website_url,rss_url,language,default_category,region,weight,enabled,translate
+bbc-world,BBC World,BBC,https://www.bbc.com/news/world,https://feeds.bbci.co.uk/news/world/rss.xml,en,international,Europe,8,true,true
+guardian-world,The Guardian World,The Guardian,https://www.theguardian.com/world,https://www.theguardian.com/world/rss,en,international,Europe,8,true,true
+france24-en,France 24,France 24,https://www.france24.com/en,https://www.france24.com/en/rss,en,international,Europe,7,true,true
+dw-world,DW World,DW,https://www.dw.com/en,https://rss.dw.com/rdf/rss-en-world,en,international,Europe,7,true,true
+nhk-news,NHK News,NHK,https://www3.nhk.or.jp/news/,https://www3.nhk.or.jp/rss/news/cat0.xml,ja,international,Asia,8,true,true
+nature-news,Nature,Nature,https://www.nature.com,https://www.nature.com/nature.rss,en,science,Europe,8,true,true
+aljazeera-en,Al Jazeera English,Al Jazeera,https://www.aljazeera.com,https://www.aljazeera.com/xml/rss/all.xml,en,international,Middle East,7,true,true
+abc-au-world,ABC News Australia World,ABC,https://www.abc.net.au/news/world,https://www.abc.net.au/news/feed/51120/rss.xml,en,international,Oceania,6,true,true
+straits-times-world,The Straits Times World,The Straits Times,https://www.straitstimes.com/world,https://www.straitstimes.com/news/world/rss.xml,en,international,Asia,6,true,true
+sciencenews,Science News,Science News,https://www.sciencenews.org,https://www.sciencenews.org/feed,en,science,Americas,7,true,true

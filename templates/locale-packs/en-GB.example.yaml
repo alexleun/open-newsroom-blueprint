@@ -1,0 +1,193 @@
+# Locale pack example: English (United Kingdom).
+# Illustrative template only — replace values to match your publisher and readership.
+# Length budgets are in WORDS here (different from character-based languages).
+
+code: "en-GB"
+name: "English (United Kingdom)"
+direction: "ltr"
+edition_timezone: "Europe/London"
+
+fonts:
+  serif: "Georgia, 'Times New Roman', 'Noto Serif', serif"
+  sans: "'Helvetica Neue', Arial, 'Noto Sans', sans-serif"
+  mono: "'SFMono-Regular', Consolas, monospace"
+
+format:
+  date: "D MMMM YYYY"
+  short_date: "D MMM YYYY"
+  date_time: "D MMMM YYYY, HH:mm"
+  number: "1,234.56"
+  currency: "£1,234.56"
+  units: "metric (miles appeared in quoted material where relevant)"
+  quotes: "curly double quotes “…” with single quotes ‘…’ for quotes within quotes"
+  serial_comma: false
+  list_separator: ", "
+  decimal: "."
+
+labels:
+  front_page: "Front Page"
+  lead: "Lead"
+  must_reads: "Must Reads"
+  leader: "Leader"
+  briefs: "Briefs"
+  tradeoffs: "Editor's Trade-offs"
+  watch: "What to Watch"
+  editors_note: "Editor's Note"
+  cover_story: "Cover Story"
+  literature: "Literature & Publishing"
+  art: "Art & Exhibitions"
+  film_music: "Film & Music"
+  anime_light_novel: "Anime, Manga & Light Novels"
+  leisure_live: "Global Leisure & Live Scenes"
+  list: "The List"
+  sourcing_note: "From the Editor's Desk"
+  next_month: "Next Month"
+  week_ahead: "Next Week"
+  badges:
+    converted: "CONV"
+    translated: "TRANS"
+    untranslated_language_prefix: ""
+    pending: "PENDING"
+  notices:
+    translated: "This text has been machine-translated. The original publisher's version is authoritative."
+    converted: "This text was automatically converted between writing systems. The original publisher's version is authoritative."
+    multi_hop: "This translation passed through an intermediate language and may contain errors."
+    pending: "This story has not yet been translated. The original text and publisher link are shown."
+    original_title: "Original title:"
+    publisher_note: "Full coverage and copyright belong to the original publisher."
+    copyright: "Copyright remains with the original publishers. This site is an independent index and commentary service."
+
+budgets:
+  unit: "words"
+  daily:
+    standfirst: {min: 15, max: 30}
+    lead_headline: {min: 6, max: 12}
+    lead_body: {min: 150, max: 230}
+    must_read_headline: {min: 5, max: 10}
+    must_read_body: {min: 35, max: 70}
+    leader_headline: {min: 6, max: 12}
+    leader_body: {min: 350, max: 480}
+    brief_line: {min: 12, max: 25}
+    tradeoffs: {min: 90, max: 130}
+    total: {min: 900, max: 1350}
+  science:
+    standfirst: {min: 15, max: 30}
+    lead_headline: {min: 6, max: 12}
+    lead_body: {min: 150, max: 230}
+    leader_headline: {min: 6, max: 12}
+    leader_body: {min: 350, max: 480}
+    section_item_headline: {min: 5, max: 10}
+    section_item_body: {min: 35, max: 70}
+    tradeoffs: {min: 90, max: 130}
+    total: {min: 1150, max: 1650}
+  culture:
+    cover_headline: {min: 3, max: 8}
+    editors_note: {min: 300, max: 420}
+    cover_story: {min: 600, max: 850}
+    small_item_headline: {min: 3, max: 8}
+    small_item_body: {min: 60, max: 120}
+    list_item: {min: 18, max: 35}
+    sourcing_note: {min: 90, max: 150}
+    total: {min: 2600, max: 3600}
+
+frontmatter_title_pattern: "{product_name} | {date}"
+
+style_notes:
+  voice: "Calm, concrete, judgment-led; internationally minded; dry humour allowed, never cruel. No tabloid hype or consultant jargon."
+  sentences: "Usually 14–22 words; one idea per sentence; active voice; concrete nouns and verbs early. Short sentences welcome."
+  headlines: "Concrete noun + verb; sentence case; no question marks, exclamation marks, or clickbait. Numbers before comparison."
+  leaders: "One argument; open on a concrete conflict or detail; address the strongest opposing case naturally; end on a judgment or unresolved question."
+  openings_to_avoid:
+    - "In recent years"
+    - "In an era of"
+    - "Against the backdrop of"
+    - "With the rise of"
+  endings_to_avoid:
+    - "Only time will tell"
+    - "We shall see"
+    - "Time will tell"
+  culture_voice: "Tasteful without pretension; know why a work is good and what a ticket costs; never lecture or chat."
+
+banned_phrases:
+  - "worth noting"
+  - "worth watching"
+  - "deserves more coverage"
+  - "not only … but also …"
+  - "on the one hand … on the other hand"
+  - "in an era of"
+  - "against the backdrop of"
+  - "undoubtedly"
+  - "inevitably"
+  - "sweeping trend"
+  - "historical turning point"
+  - "discourse power"
+  - "closed loop"
+  - "ecosystem" # unless literal scientific/ecological use
+  - "empower" # unless literal legal/social use
+  - "dear readers"
+  - "let us"
+  - "you won't believe"
+  - "must-see"
+  - "life hack"
+  - "ultimate guide"
+  - "ceiling" # as praise
+  - "king of value"
+  - "in conclusion"
+  - "to sum up"
+  - "in summary"
+  - "it is reported that" # as paragraph opener
+  - "notably" # as paragraph opener
+  - "we shall see"
+  - "time will tell"
+  - "government should"
+  - "policy needs"
+  - "community residents"
+  - "inject new momentum"
+  - "should be pondered deeply"
+
+vocabulary:
+  preferred:
+    public_transport: "public transport"
+    housing_estate: "housing estate"
+    town_hall: "council"
+    fare: "fare"
+  avoid:
+    - "folks"
+    - "gotten" # unless quoted
+    - "gotten used to"
+  transliteration: "Keep proper names in their original Latin form where standard; add a gloss on first mention for non-English titles."
+  units: "Use metric; keep quoted original units in parentheses if material gave them."
+  glossary: {}
+
+translation:
+  source_languages: ["en"]
+  target_language: "en-GB"
+  badges_note: "Native English story: no badge. Other-language translated story: TRANS badge; pending: source language code badge (e.g., JA, FR) and pending notice."
+  notices:
+    translated: "This text has been machine-translated. The original publisher's version is authoritative."
+    converted: "This text was automatically converted between writing systems. The original publisher's version is authoritative."
+    multi_hop: "This translation passed through an intermediate language and may contain errors."
+    pending: "This story has not yet been translated. The original text and publisher link are shown."
+  keep_original_title: true
+  multi_hop_warning: true
+
+product_names:
+  daily: "Daily Edition"
+  science: "Science Weekly"
+  culture: "Culture Monthly"
+  photo_channel: "Photo Albums"
+
+headline_examples:
+  - "Regulator fines utility over billing errors"
+  - "Three rate cuts, one weaker currency"
+  - "A small press wins a translation prize"
+  - "Why the library kept its late-night desk"
+
+style_examples:
+  - "The ferry left two minutes early. For the island's hospital staff, that was the whole story."
+  - "A translation prize rarely changes a book's sales. It changes what a publisher can put on the cover."
+  - "The new rules are stricter than the old ones. They are also clearer, which is why both sides are unhappy."
+
+notes:
+  - "Examples are illustrative only; never publish them as facts."
+  - "Replace labels/vocabulary for your actual edition (e.g., US English, Australian English, or an English-language edition elsewhere)."

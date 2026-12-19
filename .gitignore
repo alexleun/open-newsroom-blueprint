@@ -1,0 +1,25 @@
+# Secrets and local configuration
+.env
+.env.*
+*.env.local
+config.php
+config.local.*
+*.pem
+*.key
+secrets/
+
+# Local runtime state
+var/
+storage/
+*.log
+*.lock
+*.sqlite
+*.db
+
+# Python / Node / editor noise
+.venv/
+__pycache__/
+node_modules/
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,75 @@
+{
+  "_note": "Illustrative topic registry and keyword rules. Adapt slugs/names/descriptions to your edition. Include keywords in every language your sources publish in; the mixed-language terms below only demonstrate that rule, not a required set. Keep Latin abbreviations word-bounded; non-Latin keywords may use substring matching. Re-run tagging after any rule or category change.",
+  "topics": [
+    {
+      "slug": "ai",
+      "name": "AI",
+      "description": "AI products, policy, models, and industry impact.",
+      "order": 1,
+      "keywords": ["artificial intelligence", "AI", "machine learning", "生成式 AI", "人工智能", "人工知能", "inteligencia artificial", "intelligence artificielle", "künstliche Intelligenz", "AI 模型"]
+    },
+    {
+      "slug": "llm",
+      "name": "Large Language Models",
+      "description": "Large language models, generative tools, model releases, and evaluation.",
+      "order": 2,
+      "keywords": ["LLM", "large language model", "GPT", "Claude", "Llama", "Mistral", "transformer", "大型語言模型", "大模型", "大規模言語モデル", "modelo de lenguaje", "grand modèle de langage", "Sprachmodell"]
+    },
+    {
+      "slug": "open-source",
+      "name": "Open Source",
+      "description": "Open models, repositories, Linux, and developer ecosystems.",
+      "order": 3,
+      "keywords": ["open source", "Open Source", "OSS", "Linux", "GitHub", "Hugging Face", "source code", "開源", "開放源碼", "オープンソース", "código abierto", "logiciel libre", "Open-Source"]
+    },
+    {
+      "slug": "robotics",
+      "name": "Robotics",
+      "description": "Humanoids, drones, autonomy, and automation.",
+      "order": 4,
+      "keywords": ["robotics", "robot", "humanoid", "drone", "autonomous", "機械人", "機器人", "人形", "無人機", "自動駕駛", "ロボット", "ロボティクス", "drone", "robótica", "robotique", "Robotik"]
+    },
+    {
+      "slug": "cybersecurity",
+      "name": "Cybersecurity",
+      "description": "Cyberattacks, data breaches, vulnerabilities, ransomware, privacy leaks, and critical-infrastructure security.",
+      "order": 5,
+      "keywords": ["cybersecurity", "cyber security", "infosec", "cyberattack", "data breach", "data leak", "ransomware", "malware", "spyware", "phishing", "zero-day", "vulnerability", "網絡資訊安全", "網絡安全", "資料外洩", "勒索軟件", "惡意軟件", "釣魚攻擊", "漏洞", "關鍵基礎設施", "サイバーセキュリティ", "サイバー攻撃", "情報漏えい", "ランサムウェア", "ciberataque", "ciberseguridad", "filtración de datos", "cyberattaque", "fuite de données", "Cyberangriff", "Datenleck"]
+    },
+    {
+      "slug": "science-exploration",
+      "name": "Science",
+      "description": "Research, space, physics, biology, climate, and big questions in science.",
+      "order": 6,
+      "keywords": ["science", "research", "space", "physics", "quantum", "biology", "climate", "astronomy", "科學", "研究", "太空", "物理", "量子", "生物", "氣候", "天文", "科学", "研究", "宇宙", "物理", "量子", "生物", "気候", "天文", "ciencia", "investigación", "espacio", "física", "clima", "science", "recherche", "espace", "physique", "climat", "Wissenschaft", "Forschung", "Weltraum", "Physik", "Klima"]
+    },
+    {
+      "slug": "health",
+      "name": "Health",
+      "description": "Medicine, vaccines, disease, public health, and health systems.",
+      "order": 7,
+      "keywords": ["health", "medicine", "vaccine", "disease", "public health", "virus", "epidemic", "pandemic", "健康", "醫療", "疫苗", "疾病", "公共衛生", "病毒", "疫情", "健康", "医療", "ワクチン", "感染症", "salud", "medicina", "vacuna", "enfermedad", "santé", "médecine", "vaccin", "maladie", "Gesundheit", "Medizin", "Impfstoff", "Krankheit"]
+    },
+    {
+      "slug": "hardware",
+      "name": "Electronics & Hardware",
+      "description": "Chips, semiconductors, devices, batteries, and hardware.",
+      "order": 8,
+      "keywords": ["chip", "semiconductor", "hardware", "GPU", "CPU", "battery", "laptop", "晶片", "半導體", "硬體", "硬件", "電池", "電腦", "半導体", "チップ", "バッテリー", "chip", "semiconductor", "hardware", "batería", "puce", "semi-conducteur", "ordinateur portable", "Halbleiter", "Chip", "Akku", "Hardware"]
+    },
+    {
+      "slug": "big-issue",
+      "name": "Big Issue",
+      "description": "Investigations, explainers, long reads, and structural issues.",
+      "order": 9,
+      "keywords": ["investigation", "explainer", "long read", "big issue", "in-depth", "調查報道", "深度報道", "長讀", "解釋", "專題", "調査報道", "解説", "investigación", "reportaje", "enquête", "grand format", "Recherche", "Hintergrund"]
+    },
+    {
+      "slug": "anime",
+      "name": "Anime & Manga",
+      "description": "Anime, manga, light novels, voice actors, games, and fan culture.",
+      "order": 10,
+      "keywords": ["anime", "manga", "light novel", "voice actor", "doujin", "動畫", "漫畫", "輕小說", "聲優", "同人", "動漫", "アニメ", "漫画", "ラノベ", "声優", "同人", "anime", "manga", "roman léger", "Anime", "Manga", "Light Novel"]
+    }
+  ]
+}

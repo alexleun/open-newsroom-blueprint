@@ -1,0 +1,21 @@
+{
+  "slug": "yyyy-mm-dd-example-album",
+  "title": "Album title in the edition language",
+  "standfirst": "Two or three sentences of editor introduction.",
+  "theme": "international",
+  "status": "draft",
+  "published_on": "YYYY-MM-DD",
+  "cover_position": 1,
+  "items": [
+    {
+      "article_id": 12345,
+      "caption": "What the photo shows: who, where, and why it matters. Factual only; do not invent identities.",
+      "credit": "Photo credit: Photographer / Agency / Publisher"
+    },
+    {
+      "article_id": 12346,
+      "caption": "Second caption.",
+      "credit": "Photo credit: Photographer / Agency / Publisher"
+    }
+  ]
+}

@@ -1,0 +1,227 @@
+# Locale pack example: Traditional Chinese (Hong Kong).
+# This is ONE concrete localization example (the reference edition's port), not the default.
+# Other languages are equally valid; create a pack for the publisher's own language.
+# Length budgets are in CHARACTERS here.
+
+code: "zh-Hant-HK"
+name: "繁體中文（香港）"
+direction: "ltr"
+edition_timezone: "Asia/Hong_Kong"
+
+fonts:
+  serif: "'Noto Serif TC', 'Songti TC', 'PMingLiU', serif"
+  sans: "'Noto Sans TC', 'Microsoft JhengHei', sans-serif"
+  mono: "'SFMono-Regular', Consolas, monospace"
+
+format:
+  date: "YYYY年M月D日"
+  short_date: "YYYY年M月D日"
+  date_time: "YYYY年M月D日 HH:mm"
+  number: "1,234.56"
+  currency: "HK$1,234.56"
+  units: "metric"
+  quotes: "“…”內用『…』"
+  serial_comma: false
+  list_separator: "、"
+  decimal: "."
+
+labels:
+  front_page: "頭版"
+  lead: "頭條"
+  must_reads: "今日必讀"
+  leader: "社評"
+  briefs: "版面簡報"
+  tradeoffs: "編輯取捨"
+  watch: "明日要看"
+  editors_note: "編者話"
+  cover_story: "封面故事"
+  literature: "文學與出版"
+  art: "藝術與展覽"
+  film_music: "影視與音樂"
+  anime_light_novel: "動漫與輕小說"
+  leisure_live: "環球生活與現場"
+  list: "清單"
+  sourcing_note: "編輯室筆記"
+  next_month: "下月"
+  week_ahead: "下週要看"
+  badges:
+    converted: "簡"
+    translated: "譯"
+    untranslated_language_prefix: ""
+    pending: "待譯"
+  notices:
+    translated: "本文為機器翻譯，版權與原文以原出版機構為準。"
+    converted: "本文經自動簡繁轉換，版權與原文以原出版機構為準。"
+    multi_hop: "此譯文經英文中轉，可能出現錯誤。"
+    pending: "此文尚未翻譯，現顯示原文及原出版機構連結。"
+    original_title: "原文標題："
+    publisher_note: "全文版權屬原出版機構。"
+    copyright: "圖片及文章版權屬原出版機構；本站為獨立新聞索引與評論服務，不代表任何出版機構。"
+
+budgets:
+  unit: "characters"
+  daily:
+    standfirst: {min: 40, max: 60}
+    lead_headline: {min: 8, max: 14}
+    lead_body: {min: 250, max: 380}
+    must_read_headline: {min: 6, max: 14}
+    must_read_body: {min: 60, max: 120}
+    leader_headline: {min: 8, max: 14}
+    leader_body: {min: 600, max: 800}
+    brief_line: {min: 20, max: 40}
+    tradeoffs: {min: 150, max: 200}
+    total: {min: 1600, max: 2300}
+  science:
+    standfirst: {min: 40, max: 60}
+    lead_headline: {min: 8, max: 14}
+    lead_body: {min: 250, max: 380}
+    leader_headline: {min: 8, max: 14}
+    leader_body: {min: 600, max: 800}
+    section_item_headline: {min: 6, max: 14}
+    section_item_body: {min: 60, max: 120}
+    tradeoffs: {min: 150, max: 200}
+    total: {min: 2000, max: 2800}
+  culture:
+    cover_headline: {min: 8, max: 16}
+    editors_note: {min: 500, max: 700}
+    cover_story: {min: 1000, max: 1400}
+    small_item_headline: {min: 6, max: 14}
+    small_item_body: {min: 100, max: 200}
+    list_item: {min: 30, max: 60}
+    sourcing_note: {min: 150, max: 250}
+    total: {min: 4500, max: 6000}
+
+frontmatter_title_pattern: "編輯總結｜{date}"
+
+style_notes:
+  voice: "冷靜、具體、有判斷；不扮權威，不討好讀者，不用大詞掩飾無知；可有一點冷幽默，但不刻薄。"
+  sentences: "一句一個意思，平均句長 25–35 字，容許短句；先寫重要名詞動詞，修飾語後置；每段要有「所以呢」。"
+  headlines: "具體名詞＋動詞；不用問號、感嘆號、引號堆疊；不用震驚、瘋傳、破防、必看、懶人包；數字放前、對比放後。"
+  leaders: "一個主張，四至六段；以具體矛盾開場，不用「近年來」；讓步針對最強反駁，位置不固定；以判斷或未解問題結尾，不寫「我們拭目以待」。"
+  openings_to_avoid: ["近年來", "隨著……的發展", "在這個……的時代", "在……的背景下"]
+  endings_to_avoid: ["我們拭目以待", "時間會證明一切", "且讓我們看看"]
+  culture_voice: "冷靜、具體、有品味，但不裝；像一個看過很多展覽也搭過尾班車的老編輯；有判斷但要讓讀者看見判斷的根據。"
+
+banned_phrases:
+  - "值得留意"
+  - "值得關注"
+  - "值得更多版面"
+  - "既是……也是……"
+  - "一方面……另一方面……"
+  - "在……的背景下"
+  - "無疑"
+  - "勢必"
+  - "難免"
+  - "話語權"
+  - "可及性"
+  - "韌性"
+  - "生態" # 非生物生態語境
+  - "閉環"
+  - "賦能"
+  - "時代洪流"
+  - "歷史拐點"
+  - "大勢所趨"
+  - "小編"
+  - "各位讀者"
+  - "讓我們"
+  - "總結而言"
+  - "總括來說"
+  - "先承認最強的反駁"
+  - "據悉"
+  - "值得注意的是"
+  - "值得一提的是"
+  - "在全球化與本土化的夾縫中"
+  - "既是機遇，也是挑戰"
+  - "為香港注入新動力"
+  - "看到這裏，你可能會問"
+  - "無疑為……寫下新一頁"
+  - "政府應否"
+  - "政策需要"
+  - "值得香港人深思"
+  - "小編覺得"
+  - "我們拭目以待"
+  - "時間會證明一切"
+  - "性價比之王"
+  - "必食"
+  - "必去"
+  - "天花板" # 讚美語境
+  - "懶人包"
+  - "瘋傳"
+  - "破防"
+  - "震驚"
+
+vocabulary:
+  preferred:
+    residents: "居民／街坊"
+    public_housing: "公屋／屋苑"
+    wet_market: "街市"
+    small_business: "中小企"
+    public_funds: "公帑"
+    legislative_body: "立法會"
+    transport_hub: "鐵路站／巴士站"
+    cinema_show: "開騷／騷"
+    last_train: "尾班車"
+  avoid:
+    - "社區居民"
+    - "立馬"
+    - "超"
+    - "CP值"
+    - "抓手"
+    - "套路"
+  transliteration: "外文原作標題保留原文；人名地名首次出現用通行中文譯名，必要時附原文。"
+  units: "港元、公里、平方米；引用原文數字照原文。"
+  glossary: # 轉換／機器翻譯後的詞彙修正（原文術語 → 本地用語）
+    小商業: "中小企"
+    中小企業: "中小企"
+    小企業: "中小企"
+    人造情報: "人工智能"
+    新聞室: "新聞編輯室"
+    台風: "颱風"
+    信息: "資訊"
+    機器人: "機械人"
+    大語言模型: "大型語言模型"
+    芯片: "晶片"
+    服務器: "伺服器"
+    出租車: "的士"
+    自行車: "單車"
+    公交車: "巴士"
+    視頻: "影片"
+    打印: "列印"
+
+translation:
+  source_languages: ["zh-Hant", "zh-Hans", "en", "ja"]
+  target_language: "zh-Hant"
+  conversion:
+    simplified_to_traditional: true
+    converter: "opencc -c s2t.json"
+    mark_converted: true
+  badges_note: "繁體中文原生稿不顯示語言標籤；簡體經轉換標「簡」；已翻譯標「譯」；未翻譯保留語言標籤（如 EN、日）。"
+  notices:
+    translated: "本文為機器翻譯，版權與原文以原出版機構為準。"
+    converted: "本文經自動簡繁轉換，版權與原文以原出版機構為準。"
+    multi_hop: "日文翻譯經英文中轉，可能出現錯誤。"
+    pending: "此文尚未翻譯，現顯示原文及原出版機構連結。"
+  keep_original_title: true
+  multi_hop_warning: true
+
+product_names:
+  daily: "編輯總結"
+  science: "科學周刊"
+  culture: "生活文化副刊"
+  photo_channel: "相集"
+
+headline_examples:
+  - "美國收緊晶片出口，亞洲供應鏈重新排隊"
+  - "日本加息，全球資金另一次轉向"
+  - "小三數學達標率，十年新低"
+  - "一本輕小說的全球旅程"
+
+style_examples:
+  - "機電署說要全面檢查才可復運——這句話的真正意思，是這部機以前也停過。"
+  - "省出來的錢，通常會在通車前以另一種方式花掉。"
+  - "一條三個鐘的上學路，畫成漫畫之後，比任何城市規劃文件都更具體。"
+
+notes:
+  - "This pack is a concrete localization example ported from the reference edition; it is NOT a required default."
+  - "Examples are illustrative only; never publish them as facts."
+  - "Replace place-specific vocabulary/banned phrases if your readership is not Hong Kong."

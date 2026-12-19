@@ -1,0 +1,67 @@
+{
+  "version": "photo-v1",
+  "questions": {
+    "is_news_photo": {
+      "type": "noul",
+      "instructions": "Does `image` show a real photographic news image of a person, place, object, or event, rather than a logo, icon, advertisement graphic, chart, screenshot, illustration, or generic stock-style picture?",
+      "criteria": {
+        "true": "A real photograph whose subject is tied to a specific news event or reported story.",
+        "false": "A logo, icon, branded graphic, advertisement, chart, meme, screenshot, drawing, or generic decorative image."
+      }
+    },
+    "matches_story": {
+      "type": "noul",
+      "instructions": "Does `image` depict the people, place, object, or event that `article` is reporting?",
+      "criteria": {
+        "true": "The image clearly shows the main subject of the article, such as the person, venue, team, product, or scene named in the headline.",
+        "false": "The image shows an unrelated or only loosely themed generic scene, another person, another place, or a logo."
+      }
+    },
+    "visual_quality": {
+      "type": "score",
+      "instructions": "How strong is `image` as a large photograph in a newspaper photo selection?",
+      "criteria": [
+        "Unusable: badly blurred, tiny, heavily degraded, watermarked, text-covered, or mostly a logo.",
+        "Weak: amateur snapshot, badly cropped, subject unclear, or very low information.",
+        "Acceptable: clear enough to identify the subject, ordinary composition.",
+        "Strong: sharp, well framed, clear subject with a readable scene or moment.",
+        "Exceptional: striking, vivid, well composed, would work as a lead photo."
+      ]
+    },
+    "news_value": {
+      "type": "score",
+      "instructions": "How much does `image` add to the reader's understanding of the reported story in `article`?",
+      "criteria": [
+        "Nothing: generic decorative picture that could illustrate any story.",
+        "Little: only repeats a brand, product, or person already named in the headline.",
+        "Some: shows a relevant person, place, or object in a useful way.",
+        "Substantial: shows the actual event, scene, or consequence reported in `article`.",
+        "Essential: captures the key moment or central visual fact of the story."
+      ]
+    },
+    "distressing": {
+      "type": "noul",
+      "instructions": "Does `image` show graphic content that a general newspaper audience would find distressing?",
+      "criteria": {
+        "true": "Visible corpses, bodies, severe injury, blood, graphic violence, nudity, or an identifiable child in a harmful or exploitative situation.",
+        "false": "Ordinary news photography with no such material."
+      }
+    },
+    "section": {
+      "type": "choice",
+      "instructions": "Which section of the newspaper does `image` belong to? Judge the image content, not the article's stored category.",
+      "criteria": {
+        "local": "The home city or home region: local life, transport, weather, community, courts, or city news.",
+        "international": "World affairs, diplomacy, conflict, foreign elections, or international news.",
+        "regional": "A configured neighbouring region, cross-border affairs, or regional news.",
+        "business": "Markets, companies, finance, economy, or trade.",
+        "technology": "Software, AI, devices, internet companies, or electronics.",
+        "science": "Research, space, climate, health, medicine, or nature.",
+        "sport": "Matches, athletes, tournaments, or sports (only if desk enabled).",
+        "life": "Food, travel, homes, family, health living, or leisure.",
+        "culture": "Books, art, exhibitions, film, music, theatre, or design.",
+        "entertainment": "Celebrities, television, pop music, anime, manga, or games."
+      }
+    }
+  }
+}

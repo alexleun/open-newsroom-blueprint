@@ -1,0 +1,220 @@
+# Edition configuration template.
+# Copy, replace every {{PLACEHOLDER}}, and keep secrets out of this file.
+# Load secrets from environment variables or a file outside the repo and public web root.
+
+edition:
+  name: "{{EDITION_NAME}}"
+  tagline: "{{EDITION_TAGLINE}}"
+  timezone: "{{TIMEZONE}}"              # e.g. "Europe/London", "Asia/Tokyo", "America/Bogota"
+  home_dateline: "{{HOME_DATELINE}}"    # one city/region; never the automatic centre
+  base_url: "{{PUBLIC_BASE_URL}}"
+  launch_date: "{{YYYY-MM-DD}}"
+
+language:
+  primary_language: "{{PRIMARY_LANGUAGE}}"   # BCP 47, e.g. "es-MX", "ja-JP", "en-GB", "ar-EG"
+  locale: "{{LOCALE}}"                       # formatting/regional locale
+  locale_pack: "templates/locale-packs/{{LOCALE_PACK_FILE}}"
+  # Conversion is deterministic script normalization only; translation is separate.
+  script_conversion:
+    enabled: false
+    from_script: "{{SOURCE_SCRIPT_NONE}}"
+    to_script: "{{TARGET_SCRIPT_NONE}}"
+    converter: "{{CONVERTER_OR_NONE}}"
+    glossary: null
+  translation:
+    enabled: true
+    policy: "local"                          # "local" | "api" | "off"
+    provider: "{{TRANSLATION_PROVIDER}}"
+    source_languages: ["{{SOURCE_LANGUAGE_1}}", "{{SOURCE_LANGUAGE_2}}"]
+    auto_translate_titles_and_summaries: true
+    body_translation: "on_demand"            # "on_demand" | "off"
+    batch_size: 12
+    time_limit_seconds: 420
+    retry_after_hours: 24
+    show_original_title: true
+    warn_multi_hop: true
+
+desks:
+  # Categories are configuration, not hard-coded. Match templates/category-criteria.example.json.
+  criteria_file: "templates/category-criteria.example.json"
+  active:
+    - slug: "local"
+      enabled: true
+    - slug: "international"
+      enabled: true
+    - slug: "regional"            # optional cross-border/neighbouring region desk
+      enabled: false
+    - slug: "business"
+      enabled: true
+    - slug: "technology"
+      enabled: true
+    - slug: "science"
+      enabled: true
+    - slug: "sport"               # optional; disable if not covered (reference disabled it)
+      enabled: false
+    - slug: "life"
+      enabled: true
+    - slug: "culture"
+      enabled: true
+    - slug: "entertainment"
+      enabled: true
+  opt_out: ["sport"]              # must match disabled desks; excluded from digests, editions, surfaces
+
+products:
+  daily:
+    enabled: true
+    output_dir: "{{OUTPUT_PATH}}/summaries"
+    candidate_limit_default: 4
+    candidate_limit_editorial: 12
+    # Reference structure/ranges; locale pack supplies language-specific equivalents.
+    lead_count: 1
+    must_reads: "4-6"
+    briefs: "12-22"
+    watch_items: 3
+  science_weekly:
+    enabled: true
+    product_name: "{{SCIENCE_PRODUCT_NAME}}"
+    output_dir: "{{OUTPUT_PATH}}/science-weekly"
+    candidate_limit: 40
+    issue_weekday: "saturday"
+  culture_monthly:
+    enabled: true
+    product_name: "{{CULTURE_PRODUCT_NAME}}"
+    output_dir: "{{OUTPUT_PATH}}/culture-monthly"
+    candidate_limit: 45
+    issue_for: "most_recent_completed_month"
+    min_items_outside_home_region_percent: 50
+    hard_exclusions: ["government", "politics", "policy", "hard_news", "sport"]
+  photo_albums:
+    enabled: true
+    output_dir: "{{OUTPUT_PATH}}/photo-albums"
+    media_dir: "{{STORAGE_PATH}}/media/photo-albums"
+    min_photos_per_album: 6
+    max_photos_per_album: 10
+    # Screening AI is disabled until its evaluation gate passes.
+    screening:
+      enabled: false
+      model: "{{MODEL_NAME}}"
+      questions_file: "templates/photo-criteria.example.json"
+      question_version: "photo-v1"
+      window_hours: 48
+      max_per_source: 3
+      max_items_per_run: 60
+      max_calls_per_hour: 240
+      max_calls_per_day: 600
+      shortlist:
+        is_news_photo: 0.70
+        matches_story: 0.70
+        visual_quality: 2.50
+        news_value: 2.00
+        distressing_max: 0.50
+      review_margin_noul: 0.10
+      review_margin_score: 0.25
+
+classification:
+  ai:
+    enabled: false                         # leave false until evaluation gate passes
+    model: "{{CLASSIFICATION_MODEL}}"
+    endpoint: "{{MODEL_ENDPOINT}}"
+    api_key_env: "{{API_KEY_ENV_VAR}}"     # read from environment or external secret file
+    batch_size: 40
+    max_items_per_run: 1200
+    timeout_seconds: 10
+    max_retries: 2
+    retry_backoff_seconds: 2
+    max_calls_per_hour: 60
+    max_calls_per_day: 120
+    backfill_reserve_calls: 20
+    backfill_max_calls_per_run: 3
+    rate_limit_backoff_minutes: 15
+    auth_pause_hours: 24
+    breaker_failures: 3
+    breaker_cooldown_minutes: 30
+    summary_chars: 500
+    title_chars: 300
+    criteria_file: "templates/category-criteria.example.json"
+    criteria_version: "{{CRITERIA_VERSION}}"
+    # Chosen from threshold sweep on the labelled evaluation set; reference found 0.0 best.
+    confidence_min: 0.0
+    evaluation_gate:
+      required: true
+      min_labeled_rows: 150
+      min_agreement_percent: 85
+      must_beat_rules: true
+      labels_file: "{{EVALUATION_PATH}}/labels.csv"
+  keyword_rules:
+    file: "{{RULES_SEED_FILE}}"
+    tie_break_priority: ["sport", "local", "international", "regional", "business", "technology", "science", "life", "culture", "entertainment"]
+
+topics:
+  file: "templates/topics.example.json"
+  enabled: true
+
+ingestion:
+  schedule:
+    timezone: "{{TIMEZONE}}"
+    allowed_windows:
+      # Configure around when the reader actually reads. Times are edition timezone.
+      weekday:
+        - {start: "06:00", end: "08:29"}
+        - {start: "18:00", end: "18:59"}
+      weekend_or_holiday:
+        - {start: "09:00", end: "18:59"}
+    holiday_calendar: "{{HOLIDAY_CALENDAR_FILE}}"
+    holiday_overrides: "{{HOLIDAY_OVERRIDES_FILE}}"
+    persistent_catchup: true
+  concurrency: 8
+  connect_timeout_seconds: 8
+  timeout_seconds: 20
+  max_redirects: 5
+  import_window_hours: 48
+  per_feed_cap: 60
+  user_agent: "{{EDITION_SLUG}}/1.0 (+{{PUBLIC_BASE_URL}}/about)"
+
+fulltext:
+  # Optional: private, single-reader, on demand only. Never for public republication.
+  mode: "off"                              # "off" | "private_on_demand"
+  feed_min_chars: 1800
+  min_chars: 80
+  timeout_seconds: 12
+  extractor: "{{EXTRACTOR_COMMAND}}"
+
+delivery:
+  push:
+    enabled: false
+    channel: "{{CHANNEL}}"
+    base_url: "{{PUBLIC_BASE_URL}}"
+    credentials_env: ["{{BOT_TOKEN_ENV}}", "{{CHAT_ID_ENV}}"]
+    full_text: true
+    max_message_chars: 3300
+    state_file: "{{STORAGE_PATH}}/push-state.json"
+    schedule:
+      daily: "07:50"
+      science: "sat 12:00"
+      culture: "monthly-01 09:00"
+      timezone: "{{TIMEZONE}}"
+
+automation:
+  generate_daily_edition:
+    enabled: false                         # turn on only after manual editions pass review
+    schedule: ["06:50", "07:20"]
+    agent_timeout_seconds: 1200
+    lock_file: "{{STORAGE_PATH}}/locks/daily-edition.lock"
+    skip_if_exists_and_saves: true
+    move_bad_copy_on_save_failure: true
+  classification_backfill:
+    enabled: false
+    hourly_at_minute: 15
+    dry_run_first: true
+
+privacy:
+  access: "private_lan"                    # "private_lan" | "public"
+  allowed_cidrs: ["127.0.0.1/32", "::1/128", "192.168.0.0/16", "10.0.0.0/8", "172.16.0.0/12"]
+  send_only_title_and_summary_to_model: true
+  never_send: ["full_article_bodies", "reader_data", "secrets"]
+
+paths:
+  editorial_root: "{{EDITORIAL_PROJECT_PATH}}"
+  work_dir: "{{WORK_DIR}}"
+  output_path: "{{OUTPUT_PATH}}"
+  storage: "{{STORAGE_PATH}}"

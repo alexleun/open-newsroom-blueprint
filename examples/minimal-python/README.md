@@ -17,20 +17,24 @@ From this folder:
 cd examples/minimal-python
 
 # 1. Fetch 3 feeds and print a digest-contract candidate pool (UTC times by default)
-python3 digest.py --date=2026-12-19 --limit=3 --pretty
+#    --date is optional: omitted, it defaults to today in --timezone.
+python3 digest.py --limit=3 --pretty
 
-# Optional flags: --timezone=America/Bogota --limit=5
+# Optional flags: --date=YYYY-MM-DD --timezone=America/Bogota --limit=5
 # Save the JSON to a work file for a fresh editorial session
 mkdir -p /tmp/blueprint-demo
-python3 digest.py --date=2026-12-19 --limit=3 --pretty > /tmp/blueprint-demo/digest-2026-12-19.json
+python3 digest.py --date="$(date -u +%F)" --limit=3 --pretty > /tmp/blueprint-demo/digest.json
 
-# 2. Save the synthetic sample edition (validates frontmatter, escapes raw HTML, upserts)
+# 2. Save the synthetic sample edition (static fixed-date demo file: validates frontmatter,
+#    escapes raw HTML, upserts — no network needed)
 python3 save.py --file=samples/2026-12-19.md
 
 # 3. Inspect the stored edition / open the preview
 python3 save.py --show=2026-12-19
 # open data/preview/2026-12-19.html in a browser (desktop and phone layouts included)
 ```
+
+> **About `--date` in this starter:** `digest.py` returns the latest candidates per category and uses `--date` (optional, defaults to today) as edition metadata. It does not discard feed items older than that date, so copying the command weeks later still returns current feed items. A production digest filters by the edition-day window; see [`docs/09-ingestion-and-edition.md`](../../docs/09-ingestion-and-edition.md).
 
 Re-running `save.py` with the same date **replaces** that edition in `data/editions.json` (upsert, no duplicate). Embedded HTML in Markdown is escaped, not executed. The save command never calls an AI model.
 

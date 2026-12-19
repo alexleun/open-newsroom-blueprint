@@ -93,7 +93,8 @@ def fetch(url):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", default=None, help="Edition date YYYY-MM-DD (metadata)")
+    parser.add_argument("--date", default=None,
+                        help="Edition date YYYY-MM-DD (optional; defaults to today in --timezone; metadata only in this starter)")
     parser.add_argument("--limit", type=int, default=4, help="Max stories per category")
     parser.add_argument("--timezone", default="UTC", help="IANA timezone for display times")
     parser.add_argument("--pretty", action="store_true", help="Indent JSON")

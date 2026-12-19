@@ -1,5 +1,7 @@
 # Open Newsroom Blueprint
 
+[![CI](https://github.com/alexleun/open-newsroom-blueprint/actions/workflows/ci.yml/badge.svg)](https://github.com/alexleun/open-newsroom-blueprint/actions/workflows/ci.yml)
+
 **A language-agnostic blueprint for building a personal, AI-edited global newspaper from public feeds.**
 
 This repository distills a working private newspaper project into reusable principles, editorial playbooks, agent skills, data contracts, and lessons learned. It is not a hosted news service and it does not contain scraped articles or credentials. It is a blueprint you can adapt to **your language, your home dateline, your desks, and your reader**.
@@ -16,9 +18,11 @@ The reference edition was a Traditional Chinese daily published from Hong Kong. 
 
 ```bash
 cd examples/minimal-python
-python3 digest.py --date=2026-12-19 --limit=3 --pretty > /tmp/digest.json   # 3 feeds → digest-contract JSON
-python3 save.py --file=samples/2026-12-19.md                                # validate → safe HTML → upsert → preview
+python3 digest.py --limit=3 --pretty > /tmp/digest.json   # 3 feeds → digest-contract JSON (--date defaults to today)
+python3 save.py --file=samples/2026-12-19.md              # static synthetic sample: validate → safe HTML → upsert → preview
 ```
+
+*`digest.py` returns the latest candidates per category; `--date` is optional and defaults to today in `--timezone`. The save sample has a fixed filename/date because it is a static synthetic file, not a live feed.*
 
 ---
 

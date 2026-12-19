@@ -116,9 +116,13 @@ def main():
         store.parent.mkdir(parents=True, exist_ok=True)
         preview = preview_dir / f"{meta['date']}.html"
         preview.write_text(page, encoding="utf-8")
+        try:
+            preview_ref = str(preview.relative_to(HERE))
+        except ValueError:
+            preview_ref = str(preview)
         editions[meta["date"]] = {
             **meta, "markdown": body, "html": rendered,
-            "preview": str(preview.relative_to(HERE)),
+            "preview": preview_ref,
             "saved_at": dt.datetime.now(dt.timezone.utc).isoformat(),
         }
         tmp = store.with_suffix(".tmp")

@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  starter-and-eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Digest CLI imports and shows help (no network)
+        run: python3 examples/minimal-python/digest.py --help > /dev/null
+
+      - name: Save sample edition twice (idempotent upsert) and show it
+        run: |
+          python3 examples/minimal-python/save.py \
+            --file=examples/minimal-python/samples/2026-12-19.md \
+            --store=/tmp/editions.json \
+            --preview-dir=/tmp/preview
+          python3 examples/minimal-python/save.py \
+            --file=examples/minimal-python/samples/2026-12-19.md \
+            --store=/tmp/editions.json \
+            --preview-dir=/tmp/preview
+          python3 examples/minimal-python/save.py \
+            --show=2026-12-19 \
+            --store=/tmp/editions.json \
+            --preview-dir=/tmp/preview
+          test -s /tmp/preview/2026-12-19.html
+          python3 - <<'PY'
+          import json
+          data = json.load(open("/tmp/editions.json", encoding="utf-8"))
+          assert list(data) == ["2026-12-19"], "saving twice must upsert, not duplicate"
+          edition = data["2026-12-19"]
+          assert edition["source_articles"] == "3"
+          assert "<script>" not in edition["html"]
+          assert "<h2>Front Page</h2>" in edition["html"]
+          print("save contract checks passed")
+          PY
+
+      - name: Reject invalid edition (missing frontmatter / empty body)
+        run: |
+          printf 'no frontmatter here\n' > /tmp/bad.md
+          if python3 examples/minimal-python/save.py --file=/tmp/bad.md --store=/tmp/editions.json --preview-dir=/tmp/preview; then
+            echo "save.py should have rejected invalid input"; exit 1
+          fi
+          echo "invalid input rejected as expected"
+
+      - name: Score synthetic classification labels
+        run: |
+          python3 examples/evaluation/evaluate.py examples/evaluation/labels.sample.csv | tee /tmp/eval.txt
+          grep -q "13/20 (65.0%)" /tmp/eval.txt
+          grep -q "18/20 (90.0%)" /tmp/eval.txt
+          grep -q "editor corrections in label_final: 2" /tmp/eval.txt
+          echo "evaluation checks passed"

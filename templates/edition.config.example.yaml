@@ -189,7 +189,7 @@ delivery:
     max_message_chars: 3300
     state_file: "{{STORAGE_PATH}}/push-state.json"
     schedule:
-      dispatch_tick: "07..22:20,50"        # every 30 min; availability-driven with release gates below
+      dispatch_tick: "07..09:20,50;18..22:20,50"   # every 30 min in windows matched to the reader's routine; availability-driven with release gates below
       daily_release: "07:50"
       science_release: "sat 12:00"
       culture_release: "monthly-01 09:00"

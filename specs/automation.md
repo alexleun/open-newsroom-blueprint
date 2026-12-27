@@ -70,6 +70,34 @@ An editorial delivery job SHALL push the latest stored edition of a product to t
 - **WHEN** the host/URL changes
 - **THEN** the default link base can be updated by configuration/option without editing message code.
 
+### Requirement: Availability-driven dispatch
+
+A dispatch tick SHALL evaluate each product on a periodic schedule inside the reading day. A product SHALL be delivered once its release gate has passed, its expected edition key for the current edition date exists, and the recorded state key differs. A missing expected edition SHALL be a quiet no-op for that tick; a late issue SHALL be delivered on the next tick; a tick with nothing new SHALL exit successfully. An explicitly requested missing edition (`--date`/`--month`) SHALL exit non-zero before sending.
+
+#### Scenario: Late edition caught up
+- **WHEN** a science weekly or culture issue is generated after its normal release time
+- **THEN** the next dispatch tick delivers it once and later ticks skip it.
+
+#### Scenario: Nothing ready
+- **WHEN** a tick runs after a release gate and the expected edition file does not exist
+- **THEN** no message is sent, state is unchanged, and the tick exits successfully.
+
+#### Scenario: Explicit missing edition
+- **WHEN** the operator requests a specific date or month whose file does not exist
+- **THEN** the command reports the missing edition and exits non-zero without sending.
+
+### Requirement: Missed-delivery check
+
+A daily check SHALL verify that push state holds the expected key for products due a final verdict (daily every day, science on Monday for the latest Saturday, culture on the 3rd for the previous month). On a miss it SHALL send a short plain-text alert through the delivery channel, log the miss, and exit non-zero; when all due keys match it SHALL exit 0 without sending; an alert send failure SHALL be logged and exit non-zero.
+
+#### Scenario: Due edition missing
+- **WHEN** the check runs and a due product's expected key is absent from push state
+- **THEN** an alert naming the product and expected key is sent, the miss is logged, and the command exits non-zero.
+
+#### Scenario: All due editions delivered
+- **WHEN** every due product's expected key is recorded as pushed
+- **THEN** no message is sent and the command exits successfully.
+
 ### Requirement: Deduplication and safe modes
 
 The push job SHALL record the last successfully pushed edition key per product in private state and skip the same key on later scheduled runs; `--force` re-pushes; `--test` sends a clearly marked test without recording; `--dry-run` prints formatted messages/count/URL without sending.
@@ -92,7 +120,7 @@ The push job SHALL record the last successfully pushed edition key per product i
 
 ### Requirement: Push failure semantics and credentials
 
-The push job SHALL record an edition as pushed only after every message is accepted by the channel; a failed request exits non-zero, leaves state unchanged so the edition remains eligible, and is visible in logs. Missing credentials or edition file SHALL fail before sending. Credentials SHALL be read from outside repo/webroot and not copied/logged or shared with an interactive bot.
+The push job SHALL record an edition as pushed only after every message is accepted by the channel; a failed request exits non-zero, leaves state unchanged so the edition remains eligible next tick, and is visible in logs. Missing credentials or an explicitly requested edition file SHALL fail before sending. A missing expected edition during automatic dispatch SHALL be a no-op surfaced by the missed-delivery check. Credentials SHALL be read from outside repo/webroot and not copied/logged or shared with an interactive bot.
 
 #### Scenario: Partial send failure
 - **WHEN** some messages are accepted and a later one fails
@@ -116,7 +144,7 @@ Historical fallback-classified articles SHALL be drained by a throttled, resumab
 
 ### Requirement: Tests, smoke checks, and operability
 
-The system SHALL provide fixture tests for parser/normalisation/conversion/topic matching/classification/Markdown safety/extractor, a smoke check for prerequisites/database/seeds/tables/public routes, and a feed audit; scheduled jobs SHALL log outcomes/failures for inspection.
+The system SHALL provide fixture tests for parser/normalisation/conversion/topic matching/classification/Markdown safety/extractor, a smoke check for prerequisites/database/seeds/tables/public routes, and a feed audit; scheduled jobs SHALL log outcomes/failures for inspection and missed deliveries SHALL be alerted rather than appearing as silent successful skips.
 
 #### Scenario: Smoke failure
 - **WHEN** a required prerequisite, table, or public route fails

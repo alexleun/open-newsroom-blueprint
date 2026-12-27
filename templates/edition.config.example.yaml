@@ -189,9 +189,11 @@ delivery:
     max_message_chars: 3300
     state_file: "{{STORAGE_PATH}}/push-state.json"
     schedule:
-      daily: "07:50"
-      science: "sat 12:00"
-      culture: "monthly-01 09:00"
+      dispatch_tick: "07..22:20,50"        # every 30 min; availability-driven with release gates below
+      daily_release: "07:50"
+      science_release: "sat 12:00"
+      culture_release: "monthly-01 09:00"
+      missed_delivery_check: "10:00"       # daily; Monday also checks latest Saturday science; 3rd also checks previous-month culture
       timezone: "{{TIMEZONE}}"
 
 automation:
@@ -212,6 +214,12 @@ privacy:
   allowed_cidrs: ["127.0.0.1/32", "::1/128", "192.168.0.0/16", "10.0.0.0/8", "172.16.0.0/12"]
   send_only_title_and_summary_to_model: true
   never_send: ["full_article_bodies", "reader_data", "secrets"]
+
+agent_operations:
+  entry_point: "AGENTS.md"
+  operating_contract: "docs/16-agent-operating-contract.md"
+  decision_log: "{{EDITORIAL_PROJECT_PATH}}/DECISIONS.md"
+  ask_policy: "one_batch_then_default_and_record"   # ask all open questionnaire items once; unanswered gaps use documented defaults and are recorded
 
 paths:
   editorial_root: "{{EDITORIAL_PROJECT_PATH}}"

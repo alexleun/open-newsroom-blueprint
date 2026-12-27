@@ -20,9 +20,9 @@ All cadence is anchored to the **edition timezone** configured for the paper, no
 
 | Product | Edition key | Default trigger | Notes |
 | --- | --- | --- | --- |
-| Daily editorial edition | `YYYY-MM-DD` (edition date) | Each morning or evening (reference: generated 06:50 / retried 07:20; pushed 07:50) | Candidate pool covers the editions since the previous cutoff; digest returns all eligible categories. |
-| Science weekly | `YYYY-MM-DD` of a Saturday | Weekly, Saturday (reference: pushed 12:00) | If triggered on another day, choose the nearest Saturday per skill rule. |
-| Culture monthly | `YYYY-MM` of the most recent **completed** month | Monthly, first week of the following month (reference: issue for 2026-11 generated mid-December; pushed on the 1st) | Do not produce the current month mid-month. |
+| Daily editorial edition | `YYYY-MM-DD` (edition date) | Each morning or evening (reference: generated 06:50 / retried 07:20; release gate 07:50, then dispatch ticks) | Candidate pool covers the editions since the previous cutoff; digest returns all eligible categories. |
+| Science weekly | `YYYY-MM-DD` of a Saturday | Weekly, Saturday (reference: release gate 12:00, then dispatch ticks; late issues still delivered) | If triggered on another day, choose the nearest Saturday per skill rule. |
+| Culture monthly | `YYYY-MM` of the most recent **completed** month | Monthly, first week of the following month (reference: issue for 2026-11 generated mid-December; release gate 1st 09:00, then dispatch ticks) | Do not produce the current month mid-month. |
 | Photo album | slug, plus `published_on` date | Ad hoc / weekly | Albums are curated from screened candidates; drafts are hidden until published. |
 | Classification backfill | n/a | Hourly timer, throttled | Drains historical fallback rows in small batches with a reserved call budget. |
 | Periodic reviews | period key | Optional weekly/monthly/yearly | Generated from stored stories, not a separate manual CMS. |
@@ -149,7 +149,8 @@ Reply with three short lines only: saved path, source article count, one-sentenc
 | Save command fails | Print error, exit non-zero, stop. Never pretend saved or edit DB by hand. |
 | Stored edition file exists but cannot be saved | Move aside to a timestamped bad copy, report, regenerate; do not loop silently. |
 | Thin candidate pool | Write honestly, shrink sections, or explain shortage in the sourcing note; never fill with PR or unrelated stories. |
-| Push fails partway | Exit non-zero, do not mark edition as pushed, leave eligible for next run; report in logs. |
+| Push fails partway | Exit non-zero, do not mark edition as pushed, leave eligible for next dispatch tick; report in logs. |
+| Edition published late or never | Dispatch ticks catch up a late issue on the next tick after its release gate; a due expected key still missing at the daily check triggers the missed-delivery alert (same channel, logged, non-zero). |
 | Duplicate timer/session | Lock prevents overlap; second run exits cleanly or skips. |
 
 ## 9. Human-in-the-loop at launch

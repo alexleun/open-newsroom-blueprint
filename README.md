@@ -8,6 +8,8 @@ This repository distills a working private newspaper project into reusable princ
 
 The reference edition was a Traditional Chinese daily published from Hong Kong. Here, Hong Kong and Traditional Chinese are treated as **one possible localization** — not the default. On this repository and in every fork, the edition speaks the publisher's chosen language and treats the publisher's home city as one dateline among many.
 
+> **If you are an AI agent, read [`AGENTS.md`](AGENTS.md) first.** The blueprint is written for humans to judge and approve, but the expected operator is a coding/ops agent that reads, decides within documented defaults, builds, schedules, and runs the edition. [`docs/16-agent-operating-contract.md`](docs/16-agent-operating-contract.md) defines the authority order, when to ask the human (one consolidated batch), when to decide and record the choice in `DECISIONS.md`, and what evidence each phase must produce. Humans: hand your agent [`templates/agent-kickoff-prompt.md`](templates/agent-kickoff-prompt.md).
+
 ---
 
 ## See it in action
@@ -37,6 +39,7 @@ python3 save.py --file=samples/2026-12-19.md              # static synthetic sam
 7. **AI is a desk tool, not the byline.** Models classify, translate, and help the editor read. The editorial skill makes the judgment, uses explicit checks, and measures any model before trusting it.
 8. **Every automation has a fallback and an audit trail.** If a model, translation engine, feed, or save command fails, the edition still works or fails loudly — never silently with invented facts.
 9. **Specify capabilities as testable requirements.** System changes are proposed, specified as requirements with scenarios, implemented, evaluated, and only then enabled.
+10. **The operator is an agent; ambiguity has a default.** The human reads for judgment and approves irreversible steps. The agent implements and operates from the documented phases, asks open questions in one batch, decides the remaining gaps from documented defaults, and records every assumption in a decision log instead of stalling or inventing silently.
 
 ---
 
@@ -44,6 +47,8 @@ python3 save.py --file=samples/2026-12-19.md              # static synthetic sam
 
 | Path | What it gives you |
 | --- | --- |
+| [`AGENTS.md`](AGENTS.md) | **Agent entry point**: read order, authority order, hard rules, ask-vs-decide, operating loop, report format. |
+| [`docs/16-agent-operating-contract.md`](docs/16-agent-operating-contract.md) | How an agent fills specification gaps: defaults when the human is silent, decision-log contract, phase evidence, reliability rules, continuation between sessions, prohibited behaviours. |
 | [`docs/01-philosophy.md`](docs/01-philosophy.md) | The editorial and product thesis; what the system rejects. |
 | [`docs/02-system-architecture.md`](docs/02-system-architecture.md) | End-to-end architecture, components, command contracts, and data flow. |
 | [`docs/03-editorial-operations.md`](docs/03-editorial-operations.md) | How the editorial desk works, roles, cadence, workflow, and failure protocol. |
@@ -61,7 +66,7 @@ python3 save.py --file=samples/2026-12-19.md              # static synthetic sam
 | [`docs/15-adoption-roadmap.md`](docs/15-adoption-roadmap.md) | A phased path from zero to a running edition, with exit criteria and common pitfalls. |
 | [`skills/`](skills/) | Ready-to-adapt agent skills: daily editor, science weekly, culture monthly, with reference files. |
 | [`specs/`](specs/) | Distilled capability specifications written as requirements and scenarios. |
-| [`templates/`](templates/) | Onboarding questionnaire, edition config, classification/topic/photo criteria, source registry, locale packs, and Markdown skeletons. |
+| [`templates/`](templates/) | Onboarding questionnaire, agent kickoff prompt, decision log, edition config, classification/topic/photo criteria, source registry, locale packs, and Markdown skeletons. |
 | [`reference-case-study/`](reference-case-study/) | What the original implementation chose, its measured results, limitations, and lessons learned. |
 | [`examples/minimal-python/`](examples/minimal-python/) | **5-minute runnable starter:** stdlib-only Python script fetching 3 RSS feeds into digest-contract JSON, plus a mock save script with validation, safe HTML rendering, upsert, and preview page. |
 | [`examples/evaluation/`](examples/evaluation/) | **20-row synthetic classification boundary dataset** (`labels.sample.csv`) and a stdlib scorer showing agreement, per-class recall, and confusions — a copyable template for the real evaluation gate. |
@@ -123,17 +128,16 @@ The editorial skills in this repository call **two contracts**: a read-only **di
 
 ## Quick start
 
-0. **Run the 5-minute starter kit (optional but recommended):** follow [`examples/minimal-python/README.md`](examples/minimal-python/README.md). It fetches three public feeds into a digest-contract JSON, validates and saves a synthetic edition with safe HTML rendering, and writes a preview page — Python 3 stdlib only, no keys. Inspect the sample evaluation dataset and scorer in [`examples/evaluation/`](examples/evaluation/) next.
-1. **Fill the onboarding questionnaire** in [`templates/onboarding-questionnaire.md`](templates/onboarding-questionnaire.md). Decide the edition name, primary language/locale, home dateline, timezone, products, desks, opt-outs, tone, privacy model, and AI policy.
-2. **Create a locale pack** from [`templates/locale-packs/`](templates/locale-packs/). Start from the English or Traditional Chinese/Hong Kong example only as a structural model; write your own labels, budgets, banned phrases, terminology, and notices.
-3. **Copy and edit the edition config** [`templates/edition.config.example.yaml`](templates/edition.config.example.yaml). Replace every `{{PLACEHOLDER}}`.
-4. **Seed a small source registry** with [`templates/source-registry.example.csv`](templates/source-registry.example.csv) as a column reference. Verify every feed before enabling it; record language, default desk, region, and weight.
-5. **Build the thin vertical slice first:** ingestion → storage → digest JSON → one manual editorial run → save → reader page. See [`docs/15-adoption-roadmap.md`](docs/15-adoption-roadmap.md).
-6. **Install the skills** under your agent's skills directory and resolve the placeholders in the skill files to your commands and locale pack. Run the daily skill manually against your real candidate pool, review the output, and fix the workflow before automating anything.
-7. **Add the slow layer** (topics, science weekly, culture monthly, photo albums), then **evaluation gates** for classification/photo AI, then **timers and delivery**.
-8. **Before enabling any AI feature**, run its evaluation gate and record the result. Keep the feature off until it passes.
+0. **(Optional, 5 minutes) Run the starter kit:** follow [`examples/minimal-python/README.md`](examples/minimal-python/README.md) — fetch three public feeds into digest-contract JSON, validate and save a synthetic edition with safe HTML rendering, and write a preview page (Python 3 stdlib only, no keys). Inspect `examples/evaluation/` next.
+1. **Hand the repository to your agent.** Give it [`templates/agent-kickoff-prompt.md`](templates/agent-kickoff-prompt.md) with your context (edition name, reader, home dateline, language/locale, host, launch products, constraints). The agent must read [`AGENTS.md`](AGENTS.md) and [`docs/16-agent-operating-contract.md`](docs/16-agent-operating-contract.md) before writing anything.
+2. **Answer the onboarding questions once.** The agent asks any unanswered items from [`templates/onboarding-questionnaire.md`](templates/onboarding-questionnaire.md) in one consolidated batch with recommended defaults. Anything left unanswered is decided from the contract's defaults and recorded in the adopter's `DECISIONS.md` (template: [`templates/decision-log.md`](templates/decision-log.md)) — the agent does not stall or invent silently.
+3. **Phase 0 — agent fills configuration:** edition config from [`templates/edition.config.example.yaml`](templates/edition.config.example.yaml), a new locale pack from [`templates/locale-packs/`](templates/locale-packs/), and a verified source registry from [`templates/source-registry.example.csv`](templates/source-registry.example.csv) (15+ healthy feeds across 3+ regions and 2+ languages).
+4. **Phase 1 — agent builds the thin vertical slice:** isolated app tree, database, ingest → store → digest JSON → save CLI → one reader page; it verifies with real feeds and fixture/smoke checks. See [`docs/15-adoption-roadmap.md`](docs/15-adoption-roadmap.md).
+5. **Phase 2 — agent resolves the skills and runs manual editions:** placeholders bound to your commands/paths/locale pack; run the daily skill on real candidates for several editions and review against the checklist before automating anything.
+6. **Phase 3–4 — slow layer, then automation with gates:** topics, science weekly, culture monthly, photo albums; then generation timers, availability-driven delivery dispatch + missed-delivery check, classification backfill; each AI feature enabled only after its evaluation gate passes and the result is recorded.
+7. **Phase 5 — hardening:** backups with a tested restore, rollback, log rotation, monitoring, handover. Each phase ends with verification evidence recorded in `DECISIONS.md` and a short report in the format defined by `AGENTS.md`.
 
-> **Agent compatibility:** the [`skills/`](skills/) folders use the common `SKILL.md` + `references/` layout and are designed to be loaded by OpenCode, Claude Code, and other agent runtimes that support local skill folders. Every skill is a template with `{{PLACEHOLDER}}` bindings — resolve them to your commands, paths, and locale pack before use.
+> **Agent compatibility:** [`AGENTS.md`](AGENTS.md) is the entry point for any coding agent (OpenCode, Claude Code, Codex, Cursor, etc.). The [`skills/`](skills/) folders use the common `SKILL.md` + `references/` layout supported by local skill folders. Every skill is a template with `{{PLACEHOLDER}}` bindings — the agent resolves them to your commands, paths, and locale pack before use.
 >
 > **Language note:** the skills are deliberately written in English so they are easy to review on GitHub. They contain an explicit rule that **published output must be written in the configured edition language/locale**, not in the language of the instructions.
 

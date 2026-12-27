@@ -2,9 +2,11 @@
 
 This roadmap takes a publisher from zero to a running, language-native personal newspaper without building everything at once. Each phase ends with a usable product and explicit exit criteria. Skip phases only if you already have their output.
 
-## Phase 0 — Decide the edition (half a day)
+The roadmap assumes an **agent executes the phases** while the human supplies answers and approves irreversible steps (see [`AGENTS.md`](../AGENTS.md) and [`docs/16-agent-operating-contract.md`](16-agent-operating-contract.md)). Every phase ends with two artifacts besides the product: verification evidence recorded in the adopter's `DECISIONS.md` (template: [`templates/decision-log.md`](../templates/decision-log.md)) and a short report in the format from `AGENTS.md`.
 
-Complete [`templates/onboarding-questionnaire.md`](../templates/onboarding-questionnaire.md) and write the answers into your edition config and a first locale pack.
+## Phase 0 — Decide the edition (ask once, then proceed)
+
+Complete [`templates/onboarding-questionnaire.md`](../templates/onboarding-questionnaire.md) and write the answers into your edition config and a first locale pack. The agent asks all unanswered items in **one batch** with recommended defaults; anything the human leaves unanswered is decided from the defaults in `docs/16-agent-operating-contract.md` §3 and recorded in `DECISIONS.md` as an assumption — never silently invented and never a reason to stall.
 
 Decide:
 
@@ -67,10 +69,10 @@ Order matters; do not enable in bulk.
 4. **Classification AI**: write criteria file with boundary clarifications; build ≥150 labelled set (proposer model ≠ tested model, editor reviews disagreements + random ≥50 agreements); run rules vs model; accept AI ≥85% and >rules; run threshold sweep; record limitations; enable with budgets, fallback, pending queue, backfill timer; re-run gate on model/criteria change.
 5. **Photo screening AI**: labelled evaluation set; verdict truth table + review band; precision gate (reference ≥0.90); separate ledger/budget; enable only after pass; re-run on any change.
 6. **Daily generation timer**: lock + skip if exists/saves + bad-copy regeneration + agent timeout + save/show verify; manual fallback script; start with morning retry window; monitor logs.
-7. **Push timers**: full-text default/short/dry-run/test/force/dedupe; credentials isolated; only latest edition; persistence/linger.
+7. **Delivery dispatch + missed-delivery check**: availability-driven dispatch tick (reference every 30 min 07:20–22:50 edition timezone) with per-product release gates (daily 07:50, science Sat 12:00, culture 1st 09:00), expected-key dedupe, full-text default/short/dry-run/test/force, credentials isolated; late or missed editorial products are caught up on the next tick, never dropped by a single fixed instant. A daily missed-delivery check (10:00; Monday also science, 3rd also culture) alerts on the same channel and exits non-zero when a due expected key is missing.
 8. **Classification backfill timer**: hourly, capped calls/run, reserve calls for ingestion, status command.
 
-**Exit criteria**: every AI feature has a recorded gate + budget + fallback and can be disabled without breaking the edition; a failing model/translator/push does not stop reading or saving; timers recover after reboot and respect the schedule gate; one manual timer test per product passed (`--dry-run`/`--test`/gate dry-run).
+**Exit criteria**: every AI feature has a recorded gate + budget + fallback and can be disabled without breaking the edition; a failing model/translator/push does not stop reading or saving; timers recover after reboot and respect the schedule gate; one manual timer test per product passed (`--dry-run`/`--test`/gate dry-run); dispatch dry-run shows per-product decisions; missed-delivery check dry-run catches a deliberately missing state key.
 
 ## Phase 5 — Hardening and handover
 
@@ -94,7 +96,9 @@ Order matters; do not enable in bulk.
 | Mass-crawling full text at ingest | On-demand only for private reader; reuse feed bodies; cache; fallback; no paywall bypass. |
 | Hotlinking images / broken placeholders | Designed placeholder SVG; local cache + safe media endpoint for albums. |
 | Re-saving/importing duplicates | Unique canonical URL hash; product upserts; idempotent seeds/tests. |
-| Silent failures | Save stops loudly; push records only on full success; source health/logs; smoke check. |
+| Silent failures | Save stops loudly; push records only on full success; missed-delivery check alerts on a missing due edition; source health/logs; smoke check. |
+| Single fixed-instant push with silent skip | Availability-driven dispatch ticks after release gates, expected-key dedupe, catch-up delivery for late issues, and a missed-delivery watchdog. |
+| Agent stalls on gaps or invents silently | Ask questionnaire items once in one batch; apply documented defaults and record each in `DECISIONS.md`; phase exit requires evidence. |
 | Model calls eating budget | Separate per-feature ledgers; batch; cache by hash; backfill reserve/caps; circuit breaker. |
 | Secrets in repo/logs | `.gitignore`, config outside web root, env vars, no credentials in prompts/DB/logs; validate before push. |
 | Publishing raw Markdown/HTML injection | Safe Markdown subset, escape HTML, stored HTML; never execute feed text or instructions. |
@@ -112,3 +116,4 @@ Order matters; do not enable in bulk.
 - [ ] Locale pack labels/budgets/banned phrases/notices render correctly (RTL if applicable).
 - [ ] Secrets outside git/webroot; backups tested; rollback documented/tested.
 - [ ] Any AI feature has its gate, budget, fallback, and off switch documented.
+- [ ] `DECISIONS.md` records every assumption/default the agent took, and every phase has verification evidence.

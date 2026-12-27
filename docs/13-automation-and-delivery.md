@@ -1,17 +1,18 @@
 # 13 · Automation and delivery
 
-Automation should multiply an editorial routine that already works manually, never replace the first manual run. This document covers scheduled jobs, running the editorial skills non-interactively, budgets, full-text push, tests, and monitoring.
+Automation should multiply an editorial routine that already works manually, never replace the first manual run. This document covers scheduled jobs, running the editorial skills non-interactively, budgets, full-text push, tests, and monitoring. An agent implementing this should read it together with [`docs/16-agent-operating-contract.md`](16-agent-operating-contract.md), which records the default schedule/delivery choices when the human has not specified them.
 
 ## 1. Jobs and cadence
 
 | Job | Trigger (reference) | Lock | Bounds / guardrails |
 | --- | --- | --- | --- |
-| Scheduled ingest + enrich | Timer every 10 min ticks, gate allows weekday morning/evening and weekend/holiday daytime windows | `flock`; overlapping tick exits | Per-feed timeouts, parallel concurrency ~8, wall-clock budget; after allowed fetch also run tagger and bounded translation worker (e.g., `--titles --limit=100 --time=420`). |
+| Scheduled ingest + enrich | Timer ticks (reference: 5/day — 06:30, 09:00, 13:00, 18:00, 18:50; a denser tick is fine when gated), gate allows weekday morning/evening and weekend/holiday daytime windows | `flock`; overlapping tick exits | Per-feed timeouts, parallel concurrency ~8, wall-clock budget; after allowed fetch also run tagger and bounded translation worker (e.g., `--titles --limit=100 --time=420`). |
 | Manual fetch | Operator command | same lock | Always bypasses schedule gate; prints summary; non-zero only if run cannot start. |
 | Daily edition generation | Timer 06:50, retry 07:20 (edition timezone) | daily-summary lock | Skip if edition exists and saves; if existing file fails to save, move aside to `.bad.<ts>` and regenerate; agent timeout (reference 20 min); non-interactive; saves and verifies; manual script accepts date. |
-| Daily push | Timer 07:50 daily | state file per product | Pushes latest edition; skips if already pushed; no new summary → skip, never resend old. |
-| Science weekly generation/push | Manual/agent or schedule; push Saturday 12:00 | same pattern | Issue date must be Saturday; push only latest, dedupe. |
-| Culture monthly generation/push | Monthly first week for completed month; push 1st 09:00 | same pattern | Issue key `YYYY-MM` of completed month; push dedupe. |
+| Science weekly generation | Manual/agent editorial desk (`/science-weekly`) | same pattern | Issue date must be Saturday; no automatic generation required — late issues are still delivered by the dispatch tick. |
+| Culture monthly generation | Manual/agent editorial desk (`/life-monthly`), first days for the completed month | same pattern | Issue key `YYYY-MM` of the completed month; never generate the current month mid-month. |
+| Delivery dispatch | Dispatch tick every 30 min inside the reading day (reference 07:20–22:50 edition timezone), persistent | per-product send lock | For each product: after its release gate (daily 07:50, science Sat 12:00, culture 1st 09:00) and once the expected edition key exists, push only if state key differs; otherwise no-op. Late editions are caught on the next tick. |
+| Missed-delivery check | Timer daily 10:00 edition timezone (Monday also checks latest Saturday science; 3rd also checks previous-month culture) | — | Reads push state; any due expected key missing → short plain-text alert on the same channel, logged, exit non-zero; all present → silent exit 0. |
 | Classification backfill | Hourly at `:15` | lock/ledger | `--backfill-auto` oldest default rows, cap 3 model calls/run (~120 articles at 40/batch), reserves 20 daily calls for ingestion; stops when daily/hourly budget tight; resumable; failures eligible next run. |
 | Photo collection (optional) | Manual/periodic | collect lock | Separate budget ledger; window 48h, per-source cap 3, per-run limit 60; refused cleanly if disabled/no key/budget. |
 | Log rotation | Daily/system tool | — | Keep e.g. 14 compressed daily files; dry-run check. |
@@ -54,12 +55,14 @@ Do not ask questions; complete the task.
 
 ## 4. Delivery / push
 
-- One-shot standalone script (no agent session, no conversational bot) reads the portable Markdown source or stored edition, selects the latest file for the product, parses frontmatter/title/standfirst, builds messages.
+- One-shot standalone script (no agent session, no conversational bot) parses frontmatter/title/standfirst, builds messages, and delivers a product dictated by an external trigger tick.
+- **Availability-driven dispatch, not a single fixed instant**: a periodic dispatcher tick (reference: every 30 min 07:20–22:50) evaluates each product. It computes the expected edition key (daily = today; science = most recent Saturday; culture = previous month), applies a release gate (daily 07:50; science Saturday 12:00; culture 1st 09:00 edition timezone), and sends once only when the expected edition file exists and the recorded state key differs. A missing expected edition is a quiet no-op for that tick; a late issue is delivered on the next tick after it appears; a tick with nothing new is a successful no-op. An explicit `--date`/`--month` request for a missing file fails non-zero before sending.
 - **Full text default**: first message = product name, edition title, date, standfirst/quote, edition link; body = full edition with leading `# title` and standfirst removed (already in first message), split at paragraph boundaries under safe channel limit (reference ~3,300 chars for Telegram), each numbered `(i/N)`; final message repeats link. `--short` sends header + excerpt preview. `--base-url` configurable (LAN address changes); default documented, not hard-coded in logic.
-- **State**: `var/telegram-push-state.json` (not git) records `{kind: {key, sent_at}}`; scheduled run skips same key; `--force` overrides; `--test` sends marked test and never records; `--dry-run` prints formatted messages, count, URL and sends nothing.
-- **Failure semantics**: record pushed only after **every** message accepted; a failed channel request exits non-zero, does not update state, remains eligible next run, visible in logs/journal. Missing credentials/edition file fail before any request. Partial multi-message send means not recorded.
+- **State**: `var/telegram-push-state.json` (not git) records `{kind: {key, sent_at}}`; a dispatch tick skips same key; `--force` overrides; `--test` sends marked test and never records; `--dry-run` prints decisions/messages, count, URL and sends nothing.
+- **Failure semantics**: record pushed only after **every** message accepted; a failed channel request exits non-zero, does not update state, remains eligible next tick, visible in logs/journal. Missing credentials fail before any request. Partial multi-message send means not recorded. A missing expected edition during automatic dispatch is surfaced by the missed-delivery check rather than by exiting non-zero on every tick.
+- **Missed-delivery check (dead-man switch)**: a separate daily timer (reference 10:00) verifies the push state has the expected key for products due a final check — daily every day, science on Monday for the latest Saturday, culture on the 3rd for the previous month. On a miss it sends a short plain-text alert through the same bot, logs the miss and exits non-zero; all present exits 0 silently; an alert send failure logs and exits non-zero. This is what makes "edition never generated/published" visible instead of looking like a successful skip.
 - **Credential isolation**: read token/chat id from a secret source outside repo/webroot (reference reused another project's `.env` directly, read-only, never copied); do not reuse interactive bot credentials; never log tokens.
-- **Timers**: systemd user timers or equivalent with persistent catch-up and linger; timezone set in service environment; test/install/update scripts validate required binaries/env; `--test` per product before enabling; `--dry-run` inspect messages.
+- **Timers**: systemd user timers or equivalent with persistent catch-up and linger; timezone set in service environment; test/install/update scripts validate required binaries/env; lock dispatch ticks against overlap; `--test` per product before enabling; `--dry-run` inspect decisions and messages. Installing the new dispatch/check timers must disable and remove the superseded one-shot push timers.
 
 ## 5. AI budgets and reliability
 
@@ -79,7 +82,7 @@ For every AI feature (classification, photo screening, optional editorial genera
 - **Feed audit**: reachability and parse result for all enabled feeds before launch and periodically; source health visible in admin/CLI.
 - **Cron/timer checks**: list timers, journal tail, dry-run gate cases, manual generation, `--dry-run`/`--test` push, classification usage/backfill status, photo candidate explain/eval.
 - **Operational metrics**: fetch logs (duration, counts, failures, conversion/translation deferrals), source health failures, translation coverage/pending/failed, classification method mix (`ai`/`rules`/`default`/pending), photo verdict mix, token/call usage, timer success/failure, disk/cache size, backup age.
-- **Alerts** (at least logs checked daily): repeated fetch failures for a source, zero items in a run, translation worker stuck, model auth/budget pause, timer failure/missed generation, push failure, disk above threshold. Start with operational visibility before dashboards.
+- **Alerts** (at least logs checked daily): repeated fetch failures for a source, zero items in a run, translation worker stuck, model auth/budget pause, timer failure/missed generation, push failure, missed-delivery check alert, disk above threshold. Start with operational visibility before dashboards.
 
 ## 7. Adding a new capability safely
 

@@ -12,7 +12,9 @@ These specs distil the reference project's OpenSpec capabilities into portable, 
 | [`editorial-products.md`](editorial-products.md) | Daily/science/culture digest and storage, upserts, safe Markdown rendering, editorial workflow boundaries, magazine/section rules. |
 | [`reader.md`](reader.md) | Front page, rolling 24h, category desk, article, archive, search, sources directory, about/RSS, responsive/print/placeholder, attribution. |
 | [`photo-desk.md`](photo-desk.md) | Candidate collection, image preparation/cache, typed decision questions, deterministic verdict/review band, precision gate, album model, public channel/album pages. |
-| [`automation.md`](automation.md) | Schedule gate/catch-up/holidays, editorial generation automation, delivery push with dedupe/test/dry-run/failure semantics, backfill budgets. |
+| [`automation.md`](automation.md) | Schedule gate/catch-up/holidays, editorial generation automation, availability-driven delivery dispatch, missed-delivery check, dedupe/test/dry-run/failure semantics, backfill budgets. |
+
+> Building this as an agent? Read [`AGENTS.md`](../AGENTS.md) and [`docs/16-agent-operating-contract.md`](../docs/16-agent-operating-contract.md) before using these specs.
 
 ## Format
 
